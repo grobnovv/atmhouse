@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atmospheric House - Уютный мир в Minecraft</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff69b4;
+            --secondary-pink: #d147a3;
+            --soft-pink: #ffb6c1;
+            --accent-pink: #ff1493;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --hover-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--secondary-pink);
+        }
+
+        canvas#petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.9), rgba(209, 71, 163, 0.7));
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            animation: fadeIn 1.5s ease-out;
+            backdrop-filter: blur(10px);
+            border-bottom: none;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        header h1 {
+            font-size: 4em;
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #ffb6c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            margin-bottom: 15px;
+        }
+
+        header p {
+            font-style: italic;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        nav a {
+            margin: 0 25px;
+            text-decoration: none;
+            color: var(--secondary-pink);
+            font-weight: 500;
+            font-size: 1.1em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            padding: 8px 16px;
+            border-radius: 25px;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, var(--primary-pink), var(--accent-pink));
+            opacity: 0;
+            border-radius: 25px;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        nav a:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        nav a:hover::before {
+            opacity: 1;
+        }
+
+        section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 40px auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-pink), var(--accent-pink), var(--secondary-pink));
+            border-radius: 25px 25px 0 0;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-5px);
+        }
+
+        section h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-pink), var(--secondary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-pink), var(--accent-pink));
+            border-radius: 2px;
+        }
+
+        #home {
+            text-align: center;
+        }
+
+        #home .banner {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+            transition: transform 0.3s ease;
+        }
+
+        #home .banner:hover {
+            transform: scale(1.02);
+        }
+
+        #home p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        /* Стильная галерея с улучшенным hover-эффектом */
+        #gallery .images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        #gallery img {
+            width: 100%;
+            aspect-ratio: 16/10;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        #gallery img:hover {
+            transform: scale(1.08) rotate(1deg);
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            z-index: 10;
+            position: relative;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        ul li {
+            background: linear-gradient(135deg, rgba(255, 182, 193, 0.2), rgba(255, 255, 255, 0.1));
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-pink);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        ul li:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.2);
+        }
+
+        ul li::before {
+            content: '🌸';
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        #blog article {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            border-left: 5px solid var(--accent-pink);
+            transition: all 0.3s ease;
+        }
+
+        #blog article:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.15);
+        }
+
+        #blog article h3 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: var(--accent-pink);
+        }
+
+        #blog article p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        #contacts {
+            text-align: center;
+        }
+
+        #contacts a {
+            display: inline-flex;
+            align-items: center;
+            margin: 20px;
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #0088cc, #0066aa);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 1.1em;
+            box-shadow: 0 8px 25px rgba(0, 136, 204, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #contacts a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        #contacts a:hover {
+            background: linear-gradient(135deg, #006699, #004477);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 136, 204, 0.4);
+        }
+
+        #contacts a:hover::before {
+            left: 100%;
+        }
+
+        #contacts i {
+            margin-right: 12px;
+            font-size: 1.2em;
+        }
+
+        footer {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.1), rgba(209, 71, 163, 0.1));
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            border-top: 1px solid rgba(255, 182, 193, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        footer p {
+            font-size: 1.1em;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Responsive дизайн */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.8em;
+            }
+            
+            nav {
+                padding: 15px;
+            }
+            
+            nav a {
+                display: block;
+                margin: 10px auto;
+                width: fit-content;
+            }
+            
+            section {
+                padding: 60px 20px;
+                margin: 20px 10px;
+                border-radius: 20px;
+            }
+            
+            section h2 {
+                font-size: 2.2em;
+            }
+            
+            #gallery .images {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 60px 15px;
+            }
+            
+            header h1 {
+                font-size: 2.2em;
+            }
+            
+            #contacts a {
+                display: block;
+                margin: 15px auto;
+                width: 90%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="petals"></canvas>
+
+    <header>
+        <h1>Atmospheric House</h1>
+        <p>Уютный дом в Minecraft, вдохновлённый атмосферой любви, спокойствия и японскими мотивами</p>
+    </header>
+
+    <nav>
+        <a href="#home">Главная</a>
+        <a href="#about">О House</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#community">Сообщество</a>
+        <a href="#blog">Блог</a>
+        <a href="#contacts">Контакты</a>
+    </nav>
+
+    <section id="home">
+        <img class="banner floating" src="banner.jpg" alt="Atmospheric House Banner">
+        <h2>Добро пожаловать в Atmospheric House!</h2>
+        <p>Привет всем! Я создал этот проект около года назад и до сих пор работаю над ним. Начал с простого домика, а теперь это целый мир со своей атмосферой. Честно говоря, не думал что затянет настолько сильно 😅</p>
+        <p>Если любите уютные постройки и розовые оттенки - вам точно понравится! Буду рад показать что получилось</p>
+    </section>
+
+    <section id="about">
+        <h2>О проекте</h2>
+        <p>Знаете, все началось случайно. Просто хотел построить красивый дом для себя в новом мире, а в итоге увлекся и создал что-то больше. Использовал 1.20+ версию, поставил шейдеры и понял - нужно делать что-то особенное.</p>
+        <p>Вдохновлялся японскими садами (обожаю аниме), ну и розовая тема из моей аватарки тоже повлияла. Плюс где-то читал про цветы нерине - они символизируют воспоминания, и мне показалось это подходящим.</p>
+        <p style="margin: 30px 0; font-size: 1.1em;"><strong>Что есть в мире:</strong></p>
+        <ul>
+            <li>Большой сад с розовыми деревьями и кучей мелких деталей. С шейдерами выглядит просто огонь!</li>
+            <li>Несколько комнат в доме, каждая со своей атмосферой. Потратил кучу времени на интерьер</li>
+            <li>Пара секретных комнат) Не буду спойлерить, но поискать стоит</li>
+            <li>Куча модов для красоты - Biomes O' Plenty, Optifine (хотя сейчас перехожу на Sodium), еще несколько мелких</li>
+            <li>Добавил музыку и звуки, чтобы было еще уютнее</li>
+        </ul>
+        <p style="margin-top: 30px;">Размер мира получился 500 на 500 блоков. Каждый уголок стараюсь прорабатывать детально, поэтому обновления выходят не очень часто, но зато качественно!</p>
+    </section>
+
+    <section id="gallery">
+        <h2>Галерея</h2>
+        <div class="images">
+            <img src="https://via.placeholder.com/400x250/ff69b4/ffffff?text=Внешний+вид+дома" alt="Внешний вид дома">
+            <img src="https://via.placeholder.com/400x250/ffb6c1/ffffff?text=Интерьер+гостиной" alt="Интерьер гостиной">
+            <img src="https://via.placeholder.com/400x250/d147a3/ffffff?text=Розовый+сад" alt="Розовый сад">
+            <img src="https://via.placeholder.com/400x250/ff1493/ffffff?text=Ночной+вид" alt="Ночной вид">
+            <img src="https://via.placeholder.com/400x250/ff69b4/ffffff?text=Детали+декора" alt="Детали декора">
+            <img src="https://via.placeholder.com/400x250/ffb6c1/ffffff?text=Секретная+комната" alt="Секретная комната">
+            <img src="https://via.placeholder.com/400x250/d147a3/ffffff?text=Обзор+мира" alt="Обзор мира">
+            <img src="https://via.placeholder.com/400x250/ff1493/ffffff?text=С+шейдерами" alt="С шейдерами">
+        </div>
+    </section>
+
+    <section id="community">
+        <h2>Сообщество</h2>
+        <p style="font-size: 1.2em; margin-bottom: 25px;">Было бы классно, если бы больше людей заинтересовались этой темой! Если вам нравятся такие постройки или хотите показать что-то свое - милости прошу в телеграм.</p>
+        <p style="background: linear-gradient(135deg, rgba(255, 105, 180, 0.1), rgba(255, 255, 255, 0.1)); padding: 20px; border-radius: 15px; margin: 25px 0; border-left: 4px solid var(--accent-pink);"><strong>🏆 Кстати!</strong> Если построите что-то в похожем стиле - кидайте скрины в канал. Самые крутые посты я обязательно зафичу в шапке!</p>
+        <p><strong>О чем обычно говорим:</strong></p>
+        <ul>
+            <li>Идеи для новых построек (я открыт к предложениям!)</li>
+            <li>Показываем скриншоты наших миров</li>
+            <li>Советуем друг другу хорошие моды</li>
+            <li>Помогаем новичкам с постройками</li>
+        </ul>
+    </section>
+
+    <section id="blog">
+        <h2>Заметки и туториалы</h2>
+        <article>
+            <h3>🏠 Как я строил свой дом (может кому-то пригодится)</h3>
+            <p>Несколько человек спрашивали как повторить такой же стиль. Если честно, четкого плана не было, но попробую объяснить основные моменты.</p>
+            <p>Первым делом я выбрал цветочный лес - там уже есть готовая атмосфера. Потом накупил розового бетона (много розового бетона 😄), разных цветов и начал экспериментировать с освещением. Самое главное - не торопитесь, лучше медленно но красиво.</p>
+            <p style="margin-top: 15px; color: var(--accent-pink);"><strong>Если интересны детали - напишите, сделаю нормальный гайд с скринами</strong></p>
+        </article>
+        <article>
+            <h3>⚡ Моды которые я использую (обновлено)</h3>
+            <p>Часто спрашивают про моды, так что вот список актуальных: Optifine пока что основа (но думаю переходить на Fabric), Biomes O' Plenty добавляет красивые биомы, Decorative Blocks - куча новых блоков для декора.</p>
+            <p style="margin-top: 15px;">Еще использую несколько мелких модов на мебель и освещение. Могу скинуть полный список модов если нужно.</p>
+        </article>
+        <article>
+            <h3>🌸 Обновление: добавил падающие лепестки!</h3>
+            <p>Вчера наконец-то завершил фичу о которой думал уже месяц. Теперь в саду реально падают лепестки! Использовал партиклы и немного покодил текстуры.</p>
+            <p style="margin-top: 15px; color: var(--secondary-pink);">Идею взял с этого сайта кстати) Теперь сад выглядит еще круче ✨</p>
+        </article>
+    </section>
+
+    <section id="contacts">
+        <h2>Связаться с нами</h2>
+        <a href="https://t.me/RiSan134"><i class="fab fa-telegram-plane"></i> Владелец проекта</a>
+        <a href="https://t.me/Atmosf_House134"><i class="fab fa-telegram-plane"></i> Официальный канал</a>
+        <a href="https://t.me/Anketa_Atmosf_Bot"><i class="fab fa-telegram-plane"></i> Интерактивный бот</a>
+    </section>
+
+    <footer>
+        <p>Привет! Меня зовут RiSan, и я создатель этого проекта. Буду рад пообщаться! 🌸✨</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('petals');
+        const ctx = canvas.getContext('2d');
+        let petals = [];
+        let particleCount = window.innerWidth > 768 ? 60 : 30;
+
+        const petalTypes = [
+            { color: 'rgba(255, 182, 193, 0.6)', size: 1 },
+            { color: 'rgba(255, 105, 180, 0.5)', size: 1.2 },
+            { color: 'rgba(255, 20, 147, 0.4)', size: 0.8 },
+            { color: 'rgba(255, 255, 255, 0.7)', size: 0.9 }
+        ];
+
+        function initPetals() {
+            petals = [];
+            for (let i = 0; i < particleCount; i++) {
+                const type = petalTypes[Math.floor(Math.random() * petalTypes.length)];
+                petals.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    speed: Math.random() * 2 + 0.5,
+                    angle: Math.random() * Math.PI * 2,
+                    size: (Math.random() * 6 + 6) * type.size,
+                    sway: Math.random() * 0.04 + 0.01,
+                    rotation: 0,
+                    rotationSpeed: (Math.random() * 0.02 - 0.01),
+                    opacity: Math.random() * 0.5 + 0.3,
+                    color: type.color,
+                    wind: Math.random() * 0.5 - 0.25
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particleCount = window.innerWidth > 768 ? 60 : 30;
+            initPetals();
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            petals.forEach(p => {
+                p.y += p.speed;
+                p.x += Math.sin(p.angle) * p.sway + p.wind;
+                p.angle += 0.008;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y > canvas.height + 50) {
+                    p.y = -50;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < -50) p.x = canvas.width + 50;
+                if (p.x > canvas.width + 50) p.x = -50;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.globalAlpha = p.opacity;
+                
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size / 2, 0, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
+                gradient.addColorStop(0, p.color);
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0.1)');
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                ctx.restore();
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        const sections = document.querySelectorAll('section');
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const header = document.querySelector('header');
+            if (header) {
+                header.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+    </script>
+</body>
+</html>
